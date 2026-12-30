@@ -22,6 +22,8 @@ body {
     gap: var(--space-xs-s);
     position: relative;
     isolation: isolate;
+    /* Lets the bar in ::after be sized in cqi */
+    container-type: inline-size;
     margin-block-end: 6rem;
 }
 
@@ -51,17 +53,22 @@ body {
 }
 
 .content::after {
+    --angle: 35deg;
+    --thickness: 14cqi;
+    --start: 80cqi;
+
     content: '';
-    width: 14%;
-    aspect-ratio: 1 / 8;
-    background-color: rgb(209, 40, 40);
+    /* Length that makes the rotated bar span the content edge to edge */
+    inline-size: calc((100cqi - var(--thickness) * sin(var(--angle))) / cos(var(--angle)));
+    block-size: var(--thickness);
+    background-color: rgb(235, 40, 60);
     position: absolute;
     z-index: -1;
-    /* Making sure it rotates from the bottom */
-    transform-origin: bottom;
-    transform: rotate(55deg);
-    inset-inline-start: -1.5rem;
-    inset-block-end: 30rem;
+    inset-block-start: var(--start);
+    inset-inline-start: 0;
+    /* Rotates from the lower left end of the diagonal */
+    transform-origin: 0 0;
+    rotate: calc(-1 * var(--angle));
 }
 
 @media (max-width: 700px) {
@@ -72,9 +79,10 @@ body {
     }
 
     .content::after {
+        /* Positions the bar relative to the big text */
         grid-row: 2;
-        transform: rotate(30deg);
-        aspect-ratio: 1 / 12;
+        --angle: 60deg;
+        --start: 165cqi;
     }
 
     .title {
